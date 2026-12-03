@@ -1,0 +1,316 @@
+﻿@model LibraryManagementEF.Models.Member
+
+@{
+    ViewData["Title"] = "Member Details";
+}
+
+
+<div class="fade-up">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+
+        <div>
+
+            <h2 class="fw-bold">
+                👤 Member Details
+            </h2>
+
+
+            <p class="text-muted">
+                Borrow history of this member.
+            </p>
+
+
+        </div>
+
+
+
+
+        <a asp-action="Index"
+           class="btn btn-secondary rounded-pill px-4">
+
+            <i class="bi bi-arrow-left"></i>
+            Back
+
+        </a>
+
+
+    </div>
+
+
+
+
+
+    <div class="card shadow border-0 rounded-4 mb-4">
+
+
+        <div class="card-body p-4">
+
+
+            <div class="row">
+
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">
+                        Name
+                    </h6>
+
+                    <p class="fw-bold">
+                        @Model.Name
+                    </p>
+
+                </div>
+
+
+
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">
+                        Phone
+                    </h6>
+
+                    <p class="fw-bold">
+                        @Model.Phone
+                    </p>
+
+                </div>
+
+
+
+
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">
+                        Email
+                    </h6>
+
+                    <p class="fw-bold">
+                        @Model.Email
+                    </p>
+
+                </div>
+
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+
+    <div class="table-container">
+
+
+        <h4 class="mb-3 fw-bold">
+
+            📚 Borrow History
+
+        </h4>
+
+
+
+
+
+        <table class="table table-hover align-middle">
+
+
+            <thead>
+
+                <tr>
+
+                    <th>Book</th>
+
+                    <th>Borrow Date</th>
+
+                    <th>Due Date</th>
+
+                    <th>Return Date</th>
+
+                    <th>Fine</th>
+
+                    <th>Status</th>
+
+
+                </tr>
+
+
+            </thead>
+
+
+
+
+
+            <tbody>
+
+
+                @if (Model.BorrowRecords != null &&
+                     Model.BorrowRecords.Any())
+                {
+
+                    foreach (var item in Model.BorrowRecords
+                    .OrderByDescending(x => x.BorrowDate))
+                    {
+
+
+                        <tr>
+
+
+                            <td>
+
+                                <strong>
+                                    @item.Book?.Title?.TitleName
+                                </strong>
+
+                                <br />
+
+                                <small class="text-muted">
+                                    Copy ID:
+                                    @item.Book?.BookId
+                                </small>
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+                                @item.BorrowDate
+                                .ToString("dd MMM yyyy")
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+                                @item.DueDate
+                                .ToString("dd MMM yyyy")
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+                                @(item.ReturnDate?
+                                .ToString("dd MMM yyyy") ?? "-")
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+
+                                @if (item.Fine > 0)
+                                {
+
+                                    <span class="badge bg-danger">
+
+                                        Rs. @item.Fine
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        Rs. 0
+
+                                    </span>
+
+                                }
+
+
+                            </td>
+
+
+
+
+
+
+                            <td>
+
+
+                                @if (item.ReturnDate == null)
+                                {
+
+                                    <span class="badge bg-warning text-dark">
+
+                                        Borrowed
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        Returned
+
+                                    </span>
+
+                                }
+
+
+                            </td>
+
+
+
+                        </tr>
+
+
+                    }
+
+                }
+                else
+                {
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center text-muted">
+
+                            No borrow history found.
+
+                        </td>
+
+                    </tr>
+
+                }
+
+
+
+            </tbody>
+
+
+        </table>
+
+
+    </div>
+
+
+</div>

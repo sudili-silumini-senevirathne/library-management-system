@@ -1,0 +1,287 @@
+@model LibraryManagementEF.Models.Book
+
+@{
+    ViewData["Title"] = "Book Copy Details";
+}
+
+
+<div class="fade-up">
+
+
+    <h2 class="fw-bold mb-4">
+        📖 Book Copy Details
+    </h2>
+
+
+
+    <div class="card shadow border-0 rounded-4">
+
+
+        <div class="card-body">
+
+
+            <div class="row">
+
+
+
+                <!-- Book Image -->
+
+                <div class="col-md-4 text-center">
+
+
+                    @if (!string.IsNullOrEmpty(Model.Title?.CoverUrl))
+                    {
+
+                        <img src="@Model.Title.CoverUrl"
+                             class="img-fluid rounded shadow"
+                             style="max-height:320px;"
+                             alt="@Model.Title.TitleName" />
+
+                    }
+                    else
+                    {
+
+                        <div class="border rounded p-5 text-muted">
+
+                            No Cover Image
+
+                        </div>
+
+                    }
+
+
+                </div>
+
+
+
+
+
+
+                <!-- Details -->
+
+                <div class="col-md-8">
+
+
+                    <table class="table table-bordered align-middle">
+
+
+                        <tr>
+
+                            <th width="220">
+                                Book Copy ID
+                            </th>
+
+                            <td>
+                                @Model.BookId
+                            </td>
+
+                        </tr>
+
+
+
+                        <tr>
+
+                            <th>
+                                Book Title
+                            </th>
+
+                            <td>
+                                @Model.Title?.TitleName
+                            </td>
+
+                        </tr>
+
+
+
+
+
+                        <tr>
+
+                            <th>
+                                Author
+                            </th>
+
+                            <td>
+                                @Model.Title?.Author
+                            </td>
+
+                        </tr>
+
+
+
+
+
+                        <tr>
+
+                            <th>
+                                ISBN
+                            </th>
+
+                            <td>
+                                @Model.Title?.ISBN
+                            </td>
+
+                        </tr>
+
+
+
+
+
+                        <tr>
+
+                            <th>
+                                Category
+                            </th>
+
+                            <td>
+                                @Model.Title?.Category
+                            </td>
+
+                        </tr>
+
+
+
+
+
+
+                        <tr>
+
+                            <th>
+                                Shelf Location
+                            </th>
+
+
+                            <td>
+
+                                @if (Model.Shelf != null)
+                                {
+
+                                    <span class="badge bg-info text-dark">
+
+                                        @Model.Shelf.ShelfCode
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="text-muted">
+
+                                        Not Assigned
+
+                                    </span>
+
+                                }
+
+                            </td>
+
+                        </tr>
+
+
+
+
+
+
+                        <tr>
+
+                            <th>
+                                Availability
+                            </th>
+
+                            <td>
+
+
+                                @if (Model.IsAvailable)
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        Available
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-danger">
+
+                                        Borrowed
+
+                                    </span>
+
+                                }
+
+
+                            </td>
+
+                        </tr>
+
+
+
+                    </table>
+
+
+
+
+
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="mt-4">
+
+                            <a asp-action="EditBook"
+                               asp-route-id="@Model.BookId"
+                               class="btn btn-warning rounded-pill me-2">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit Copy
+
+                            </a>
+
+                            <a asp-action="DeleteBook"
+                               asp-route-id="@Model.BookId"
+                               class="btn btn-danger rounded-pill">
+
+                                <i class="bi bi-trash"></i>
+                                Delete Copy
+
+                            </a>
+
+                        </div>
+                    }
+
+
+
+
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary rounded-pill">
+
+                            <i class="bi bi-arrow-left"></i>
+
+                            Back
+
+                        </a>
+
+
+
+                    </div>
+
+
+
+                </div>
+
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>

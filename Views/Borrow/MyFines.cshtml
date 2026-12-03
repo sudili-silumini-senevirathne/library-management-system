@@ -1,0 +1,164 @@
+﻿@using LibraryManagementEF.Models
+
+@{
+    ViewData["Title"] = "My Fines";
+
+    var dueFines =
+        ViewBag.DueFines as List<BorrowRecord>
+        ?? new List<BorrowRecord>();
+
+    var fineHistory =
+        ViewBag.FineHistory as List<BorrowRecord>
+        ?? new List<BorrowRecord>();
+}
+
+<div class="fade-up">
+
+    <h2 class="fw-bold mb-4">
+        💳 My Fines
+    </h2>
+
+
+    <!-- DUE FINES -->
+
+    <div class="card shadow border-0 rounded-4 mb-4">
+
+        <div class="card-header bg-white border-0">
+            <div class="fw-bold">
+                Due Fines
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            @if (dueFines.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Borrow Date</th>
+                                <th>Due Date</th>
+                                <th>Fine</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in dueFines)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @item.Book.Title.TitleName
+                                    </td>
+
+                                    <td>
+                                        @item.BorrowDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @item.DueDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        Rs. @item.Fine.ToString("N2")
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">
+                    You currently have no due fines.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- FINE HISTORY -->
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-white border-0">
+            <div class="fw-bold">
+                Fine History
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            @if (fineHistory.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Borrow Date</th>
+                                <th>Fine</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in fineHistory)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @item.Book.Title.TitleName
+                                    </td>
+
+                                    <td>
+                                        @item.BorrowDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        Rs. @item.Fine.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge rounded-pill"
+                                              style="background:#DCECDC;color:#42604D;">
+                                            Paid
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">
+                    No fine history available.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>

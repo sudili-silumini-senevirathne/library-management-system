@@ -1,0 +1,296 @@
+﻿@model List<LibraryManagementEF.Models.Member>
+
+@{
+    ViewData["Title"] = "Members";
+}
+
+
+<div class="fade-up">
+
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+
+        <div>
+
+            <h2 class="fw-bold">
+                👥 Members
+            </h2>
+
+
+            <p class="text-muted mb-0">
+                Manage all registered library members.
+            </p>
+
+
+        </div>
+
+
+
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Member"
+               asp-action="AddMember"
+               class="btn btn-theme rounded-pill px-4">
+
+                <i class="bi bi-person-plus-fill"></i>
+                Add Member
+
+            </a>
+        }
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- Search -->
+
+    <form asp-controller="Member"
+          asp-action="Index"
+          method="get"
+          class="mb-4">
+
+
+        <div class="input-group shadow-sm member-search">
+
+
+            <span class="input-group-text bg-white">
+
+                <i class="bi bi-search"></i>
+
+            </span>
+
+
+
+
+
+            <input type="text"
+                   name="search"
+                   value="@Context.Request.Query["search"]"
+                   class="form-control"
+                   placeholder="Search members..." />
+
+
+
+
+
+            <button class="btn btn-theme search-btn">
+
+                <i class="bi bi-search"></i>
+                Search
+
+            </button>
+
+
+        </div>
+
+
+    </form>
+
+
+
+
+
+
+
+
+
+    @if (!Model.Any())
+    {
+
+        <div class="alert alert-info text-center rounded-4">
+
+            <h5>
+                No members found
+            </h5>
+
+            <p class="mb-0">
+                Add members to your library system.
+            </p>
+
+        </div>
+
+    }
+    else
+    {
+
+
+        <div class="table-container table-responsive">
+
+
+            <table class="table table-hover align-middle">
+
+
+                <thead>
+
+
+                    <tr>
+
+                        <th>
+                            Member
+                        </th>
+
+                        <th>
+                            Phone
+                        </th>
+
+                        <th>
+                            Email
+                        </th>
+
+                        <th class="text-center">
+                            Actions
+                        </th>
+
+                    </tr>
+
+
+                </thead>
+
+
+
+
+
+                <tbody>
+
+
+                    @foreach (var member in Model)
+                    {
+
+                        <tr>
+                            <td>
+
+                                <i class="bi bi-person-circle text-info fs-4 me-2"></i>
+
+                                @member.Name
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+                                <i class="bi bi-telephone-fill text-success me-2"></i>
+
+
+                                @(string.IsNullOrEmpty(member.Phone)
+                                    ? "-"
+                                    : member.Phone)
+
+                            </td>
+
+
+
+
+
+
+                            <td>
+
+                                <i class="bi bi-envelope-fill text-primary me-2"></i>
+
+
+                                @(string.IsNullOrEmpty(member.Email)
+                                    ? "-"
+                                    : member.Email)
+
+                            </td>
+
+
+
+
+
+
+
+                            <td class="text-center member-actions">
+
+
+
+                                <!-- Details -->
+
+                                <a asp-controller="Member"
+                                   asp-action="Details"
+                                   asp-route-id="@member.MemberId"
+                                   class="btn btn-info btn-sm rounded-pill text-white">
+
+                                    <i class="bi bi-eye"></i>
+                                    View
+
+                                </a>
+
+
+
+
+
+
+                                @if (User.IsInRole("Admin"))
+                                {
+
+
+                                    <!-- Edit -->
+
+                                    <a asp-controller="Member"
+                                       asp-action="EditMember"
+                                       asp-route-id="@member.MemberId"
+                                       class="btn btn-warning btn-sm rounded-pill">
+
+
+                                        <i class="bi bi-pencil-square"></i>
+
+
+                                    </a>
+
+
+
+
+
+
+                                    <!-- Delete -->
+
+                                    <a asp-controller="Member"
+                                       asp-action="DeleteMember"
+                                       asp-route-id="@member.MemberId"
+                                       class="btn btn-danger btn-sm rounded-pill">
+
+
+                                        <i class="bi bi-trash"></i>
+
+
+                                    </a>
+
+
+                                }
+
+
+
+                            </td>
+
+
+
+                        </tr>
+
+
+                    }
+
+
+                </tbody>
+
+
+
+            </table>
+
+
+        </div>
+
+    }
+
+
+</div>

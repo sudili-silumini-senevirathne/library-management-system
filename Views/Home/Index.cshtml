@@ -1,0 +1,449 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var categoryLabels = ViewBag.CategoryLabels as List<string> ?? new List<string>();
+    var categoryData = ViewBag.CategoryData as List<int> ?? new List<int>();
+}
+
+<div class="welcome-banner mb-4">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-8 col-md-7 col-sm-12">
+            <h2 class="fw-bold mb-2">
+                👋 Welcome to Library Hub
+            </h2>
+
+            <p class="mb-0">
+                Manage books, members and monitor your library with one modern dashboard.
+            </p>
+
+        </div>
+
+        <div class="col-lg-4 col-md-5 col-sm-12 text-center text-md-end mt-3 mt-md-0">
+            <i class="bi bi-building display-2 text-white opacity-75"></i>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="row g-4 dashboard-cards @(User.IsInRole("Admin") ? "" : "member-dashboard justify-content-center")">
+    <!-- Total Books -->
+    <div class="col">
+        <a asp-controller="Book" asp-action="Index" class="text-decoration-none">
+
+            <div class="card dashboard-card"
+                 style="background:linear-gradient(135deg,#D8DFF0,#C5D0E8);">
+
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <div class="dashboard-title">Books</div>
+                            <div class="dashboard-number">@ViewBag.TotalBooks</div>
+                        </div>
+
+                        <div class="dashboard-icon">
+                            <i class="bi bi-book-fill"></i>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </a>
+    </div>
+
+    <!-- Members -->
+    <!-- Members -->
+
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col">
+
+            <a asp-controller="Member" asp-action="Index"
+            class="text-decoration-none">
+
+                <div class="card dashboard-card"
+                style="background:linear-gradient(135deg,#D8E9D5,#C6DFC2);">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <div class="dashboard-title">Members</div>
+                                <div class="dashboard-number">@ViewBag.TotalMembers</div>
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+        </div>
+    }
+
+    <!-- Borrowed -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col">
+            <a asp-controller="Borrow" asp-action="BorrowList"
+               class="text-decoration-none">
+
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#F0D8C9,#E7C4B0);">
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <div class="dashboard-title">Borrowed</div>
+                                <div class="dashboard-number">@ViewBag.BorrowedBooks</div>
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-journal-arrow-up"></i>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="col">
+            <a asp-controller="Borrow" asp-action="BorrowList"
+               class="text-decoration-none">
+
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#F0D8C9,#E7C4B0);">
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <div class="dashboard-title">Borrowed Books</div>
+                                <div class="dashboard-number">@ViewBag.BorrowedBooks</div>
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-journal-arrow-up"></i>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+
+        <div class="col">
+            <a asp-controller="Borrow" asp-action="History"
+               class="text-decoration-none">
+
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#E4D9EC,#D6C9E3);">
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <div class="dashboard-title">My History</div>
+                                <div class="dashboard-number">@ViewBag.MyHistoryCount</div>
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+
+
+    }
+
+   
+
+    <div class="col">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Borrow"
+            asp-action="FineList"
+            class="text-decoration-none">
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#EBCFD6,#E1BEC8);">
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+
+                                <div class="dashboard-title">
+                                    Due Fines
+                                </div>
+
+                                <div class="dashboard-number">
+                                    Rs. @String.Format("{0:N2}", ViewBag.TotalFine)
+                                </div>
+
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-cash-coin"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Borrow"
+               asp-action="MyFines"
+               class="text-decoration-none">
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#EBCFD6,#E1BEC8);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="dashboard-title">
+                                    My Fines
+                                </div>
+                                <div class="dashboard-number">
+                                    Rs. @String.Format("{0:N2}", ViewBag.MyDueFines ?? 0m)
+                                </div>
+                            </div>
+                            <div class="dashboard-icon">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+
+    <!--  Due books  -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col">
+            <a asp-controller="Borrow"
+               asp-action="DueBooks"
+               class="text-decoration-none">
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#F3E6BD,#EAD99E);">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <div class="dashboard-title">
+                                    Due Today
+                                </div>
+
+                                <div class="dashboard-number">
+                                    @ViewBag.DueToday
+                                </div>
+                            </div>
+
+                            <div class="dashboard-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+        </div>
+    }
+
+
+   <!--   Reports   -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="col">
+
+            <a asp-controller="Reports"
+               asp-action="Index"
+               class="text-decoration-none">
+
+                <div class="card dashboard-card"
+                     style="background:linear-gradient(135deg,#D5E8E3,#C3DBD5);">
+
+                    <div class="card-body">
+
+                        <div class="dashboard-title">
+                            Reports
+                        </div>
+
+                        <div class="dashboard-number">
+                            📊
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        </div>
+    }
+</div>
+
+<div class="row mt-5">
+
+    <!-- Library Status Summary -->
+    <div class="col-12 mb-4">
+        <div class="library-status-summary mx-auto">
+            <div class="library-status-heading text-center">
+                <div class="fw-bold">📚 Library Status</div>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <div class="library-status-item available-status-item">
+                        <div class="library-status-icon">
+                            <i class="bi bi-bookmark-check-fill"></i>
+                        </div>
+                        <div>
+                            <div class="library-status-label">Available Books</div>
+                            <div class="library-status-number">@ViewBag.Available</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="library-status-item borrowed-status-item">
+                        <div class="library-status-icon">
+                            <i class="bi bi-journal-arrow-up"></i>
+                        </div>
+                        <div>
+                            <div class="library-status-label">Borrowed Books</div>
+                            <div class="library-status-number">@ViewBag.Borrowed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books by Category -->
+    <div class="col-12 mb-4">
+        <div class="card shadow border-0 rounded-4">
+
+            <div class="card-header bg-white border-0">
+                <div class="fw-bold">📚 Books by Category</div>
+            </div>
+
+            <div class="card-body category-chart-card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        const categoryLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryLabels));
+        const categoryData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(categoryData));
+
+        const categoryPastels = [
+            '#B8CFDC', '#D7C4E8', '#C5CDEA', '#BFD9D4', '#E8C2CB',
+            '#D7C2DA', '#EFD3B2', '#F3E5B5', '#DCCBBC', '#C8D9B8',
+            '#BFD8C8', '#C2D9EA', '#D8CDB7', '#C3D8E5', '#C9DDCF',
+            '#E4D1DA', '#D9D0E7', '#E8CDAF', '#C8D8E4', '#D8E1C7',
+            '#D6D6D6'
+        ];
+
+        const categoryChart = new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: categoryLabels,
+                datasets: [{
+                    label: 'Books',
+                    data: categoryData,
+                    backgroundColor: categoryPastels,
+                    borderColor: '#FFFFFF',
+                    borderWidth: 1.5,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 500
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: context => `${context.raw} book${context.raw === 1 ? '' : 's'}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            stepSize: 1
+                        },
+                        grid: {
+                            color: 'rgba(7, 54, 98, 0.06)'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            autoSkip: false,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+
+
+    </script>
+
+}

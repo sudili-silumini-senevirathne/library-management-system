@@ -1,0 +1,236 @@
+@model LibraryManagementEF.Models.Book
+
+@{
+    ViewData["Title"] = "Book History";
+}
+
+<div class="fade-up">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+
+            <h2 class="fw-bold">
+                📖 Book History
+            </h2>
+
+            <p class="text-muted mb-0">
+                Borrowing history for this book copy.
+            </p>
+
+        </div>
+
+        <a asp-action="History"
+           class="btn btn-secondary rounded-pill">
+
+            <i class="bi bi-arrow-left"></i>
+            Back
+
+        </a>
+
+    </div>
+
+    <div class="card shadow border-0 rounded-4 mb-4">
+
+        <div class="card-body">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-2 text-center">
+
+                    @if (!string.IsNullOrEmpty(Model.Title?.CoverUrl))
+                    {
+                        <img src="@Model.Title.CoverUrl"
+                             class="img-fluid rounded shadow-sm"
+                             style="max-height:180px;"
+                             alt="@Model.Title.TitleName" />
+                    }
+                    else
+                    {
+                        <div class="text-muted">
+                            No Image
+                        </div>
+                    }
+
+                </div>
+
+                <div class="col-md-10">
+
+                    <h4 class="fw-bold">
+
+                        @Model.Title?.TitleName
+
+                    </h4>
+
+                    <p class="mb-1">
+
+                        <strong>Author:</strong>
+                        @Model.Title?.Author
+
+                    </p>
+
+                    <p class="mb-1">
+
+                        <strong>Category:</strong>
+                        @Model.Title?.Category
+
+                    </p>
+
+                    <p class="mb-1">
+
+                        <strong>ISBN:</strong>
+                        @Model.Title?.ISBN
+
+                    </p>
+
+                    <p class="mb-0">
+
+                        <strong>Copy ID:</strong>
+                        @Model.BookId
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="table-container table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Member</th>
+                    <th>Borrow Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Fine</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (Model.BorrowRecords != null && Model.BorrowRecords.Any())
+                {
+                    @foreach (var item in Model.BorrowRecords.OrderByDescending(x => x.BorrowDate))
+                    {
+                        <tr>
+
+                            <td>
+
+                                <i class="bi bi-person-circle text-info me-2"></i>
+
+                                @item.Member?.Name
+
+                            </td>
+
+                            <td>
+
+                                @item.BorrowDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td>
+
+                                @item.DueDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td>
+
+                                @(item.ReturnDate?.ToString("dd MMM yyyy") ?? "-")
+
+                            </td>
+
+                            <td>
+
+                                @if (item.Fine > 0)
+                                {
+                                    <span class="badge bg-danger">
+
+                                        Rs. @item.Fine
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+
+                                        Rs. 0
+
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (item.ReturnDate != null)
+                                {
+                                    <span class="badge bg-success">
+
+                                        Returned
+
+                                    </span>
+                                }
+                                else if (DateTime.Now > item.DueDate)
+                                {
+                                    <span class="badge bg-danger">
+
+                                        Overdue
+
+                                    </span>
+                                }
+                                else if ((item.DueDate - DateTime.Now).Days <= 3)
+                                {
+                                    <span class="badge bg-warning text-dark">
+
+                                        Due Soon
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill"
+                                          style="background-color:#D97A7A;color:white;">
+
+                                        Borrowed
+
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center text-muted py-4">
+
+                            No borrowing history found for this book.
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

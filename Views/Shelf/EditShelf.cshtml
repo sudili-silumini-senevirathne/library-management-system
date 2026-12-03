@@ -1,0 +1,62 @@
+@model LibraryManagementEF.Models.Shelf
+
+@{
+    ViewData["Title"] = "Edit Shelf";
+    int currentBookCount = ViewBag.CurrentBookCount ?? 0;
+}
+
+<div class="fade-up">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">✏️ Edit Shelf</h2>
+            <p class="text-muted mb-0">Update shelf information and storage capacity.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary rounded-pill">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card shadow rounded-4 border-0">
+        <div class="card-body p-4">
+            <div class="alert alert-info rounded-3">
+                <i class="bi bi-info-circle me-1"></i>
+                This shelf currently contains <strong>@currentBookCount</strong> book(s). Capacity cannot be set below this number.
+            </div>
+
+            <form asp-action="EditShelf" method="post">
+                <input asp-for="ShelfId" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="ShelfCode" class="form-label fw-bold">Shelf Code</label>
+                    <input asp-for="ShelfCode" class="form-control" placeholder="Example: A-01" />
+                    <span asp-validation-for="ShelfCode" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-bold"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Optional shelf description"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Capacity" class="form-label fw-bold"></label>
+                    <input asp-for="Capacity" class="form-control" min="@Math.Max(1, currentBookCount)" />
+                    <span asp-validation-for="Capacity" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-theme rounded-pill px-4">
+                    <i class="bi bi-check-circle"></i> Save Changes
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

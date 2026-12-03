@@ -1,0 +1,241 @@
+﻿@model IEnumerable<LibraryManagementEF.Models.BorrowRecord>
+
+@{
+    ViewData["Title"] = "Fine Management";
+}
+
+<div class="fade-up">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+
+            <h2 class="fw-bold">
+                💰 Fine Management
+            </h2>
+
+            <p class="text-muted mb-0">
+                View and manage all library fines.
+            </p>
+
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-theme rounded-pill">
+
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+
+        </a>
+
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-6 mb-3">
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-body text-center">
+
+                    <h6 class="text-muted">
+                        Total Borrow Records
+                    </h6>
+
+                    <h3 class="fw-bold text-primary">
+
+                        @ViewBag.TotalRecords
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <div class="card shadow border-0 rounded-4">
+
+                <div class="card-body text-center">
+
+                    <h6 class="text-muted">
+                        Records With Fines
+                    </h6>
+
+                    <h3 class="fw-bold text-danger">
+
+                        @ViewBag.FineRecords
+
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-success text-center rounded-4">
+
+            <h5>
+                🎉 No unpaid fines found.
+            </h5>
+
+        </div>
+    }
+    else
+    {
+
+        <div class="table-container table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Returned</th>
+                        <th>Fine</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+
+                                <i class="bi bi-person-circle text-primary me-2"></i>
+
+                                @item.Member?.Name
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+
+                                    @item.Book?.Title?.TitleName
+
+                                </strong>
+
+                                <br />
+
+                                <small class="text-muted">
+
+                                    Copy ID: @item.Book?.BookId
+
+                                </small>
+
+                            </td>
+
+                            <td>
+
+                                @item.BorrowDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td>
+
+                                @item.DueDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td>
+
+                                @(item.ReturnDate?.ToString("dd MMM yyyy") ?? "-")
+
+                            </td>
+
+                            <td>
+
+                                <span class="badge bg-danger">
+
+                                    Rs. @item.Fine
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                @if (item.Fine == 0)
+                                {
+                                    <span class="badge bg-success">
+
+                                        No Fine
+
+                                    </span>
+                                }
+                                else if (item.IsFinePaid)
+                                {
+                                    <span class="badge bg-success">
+
+                                        Paid
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">
+
+                                        Unpaid
+
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td class="text-center">
+
+                                @if (item.Fine > 0 && !item.IsFinePaid)
+                                {
+                                    <a asp-action="PayFine"
+                                       asp-route-id="@item.BorrowRecordId"
+                                       class="btn btn-theme btn-sm rounded-pill">
+
+                                        <i class="bi bi-cash-coin"></i>
+
+                                        Pay
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-success fw-bold">
+
+                                        ✔ Completed
+
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    }
+
+</div>

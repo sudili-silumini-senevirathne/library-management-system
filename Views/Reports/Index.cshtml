@@ -1,0 +1,623 @@
+@model LibraryManagementEF.Models.ReportViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+}
+
+
+<div class="fade-up">
+
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+                📊 Library Reports
+            </h2>
+
+            <p class="text-muted mb-0">
+                View statistics and export library reports.
+            </p>
+
+        </div>
+
+
+        <div>
+
+            <a asp-action="ExportPdf"
+               class="btn btn-danger rounded-pill me-2">
+
+                <i class="bi bi-file-earmark-pdf"></i>
+                Download PDF
+
+            </a>
+
+
+            <a asp-action="ExportExcel"
+               class="btn btn-success rounded-pill">
+
+                <i class="bi bi-file-earmark-excel"></i>
+                Download Excel
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+
+    <!-- SUMMARY CARDS -->
+
+
+    <div class="row g-3 mb-5">
+
+        <!-- TOTAL BOOKS -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 report-card">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-book-fill fs-1"></i>
+
+
+                    <h6 class="mt-3">
+                        Book Titles
+                    </h6>
+
+
+                    <h2 class="fw-bold">
+
+                        @Model.TotalBooks
+
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+
+        <!-- MEMBERS -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="card shadow border-0 report-card">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-people-fill fs-1"></i>
+
+
+                    <h6 class="mt-3">
+                        Members
+                    </h6>
+
+
+                    <h2 class="fw-bold">
+
+                        @Model.TotalMembers
+
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <!-- BORROWED -->
+
+        <div class="col-lg-3 col-md-6">
+
+
+            <div class="card shadow border-0 report-card">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-journal-arrow-up fs-1"></i>
+
+
+                    <h6 class="mt-3">
+                        Borrowed
+                    </h6>
+
+
+                    <h2 class="fw-bold">
+
+                        @Model.CurrentlyBorrowed
+
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+
+
+
+        <!-- FINE -->
+
+        <div class="col-lg-3 col-md-6">
+
+
+            <div class="card shadow border-0 report-card">
+
+
+                <div class="card-body text-center">
+
+
+                    <i class="bi bi-cash-stack fs-1"></i>
+
+
+                    <h6 class="mt-3">
+                        Total Fine
+                    </h6>
+
+
+                    <h2 class="fw-bold">
+
+                        Rs. @Model.TotalFine.ToString("N2")
+
+                    </h2>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+    <!-- CATEGORY REPORT -->
+
+
+    <div class="card shadow border-0 rounded-4 mb-5">
+
+
+        <div class="card-header bg-white fw-bold">
+
+            📚 Books by Category
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <table class="table table-hover">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Category
+                        </th>
+
+
+                        <th class="text-end">
+                            Books
+                        </th>
+
+                    </tr>
+
+
+                </thead>
+
+
+                <tbody>
+
+
+                    @if (Model.CategoryCounts != null)
+                    {
+
+                        foreach (var item in Model.CategoryCounts)
+                        {
+
+                            <tr>
+
+
+                                <td>
+                                    @item.Key
+                                </td>
+
+
+                                <td class="text-end">
+
+
+                                    <span class="badge bg-primary rounded-pill">
+
+                                        @item.Value
+
+                                    </span>
+
+
+                                </td>
+
+
+                            </tr>
+
+                        }
+
+                    }
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </div>
+    <!-- MOST BORROWED BOOKS -->
+
+
+    <div class="card shadow border-0 rounded-4 mb-5">
+
+
+        <div class="card-header report-header">
+            📚 Most Borrowed Books
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <table class="table table-hover">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Book
+                        </th>
+
+
+                        <th>
+                            Author
+                        </th>
+
+
+                        <th class="text-end">
+                            Borrowed Times
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+
+                <tbody>
+
+
+                    @if (Model.MostBorrowedBooks != null &&
+                        Model.MostBorrowedBooks.Any())
+                    {
+
+
+                        foreach (var book in Model.MostBorrowedBooks)
+                        {
+
+                            <tr>
+
+                                <td>
+                                    @book.BookTitle
+                                </td>
+
+
+                                <td>
+                                    @book.Author
+                                </td>
+
+
+                                <td class="text-end">
+
+
+                                    <span class="badge bg-success rounded-pill">
+
+                                        @book.BorrowCount
+
+                                    </span>
+
+
+                                </td>
+
+
+                            </tr>
+
+                        }
+
+
+                    }
+                    else
+                    {
+
+                        <tr>
+
+                            <td colspan="3"
+                                class="text-center text-muted">
+
+                                No borrowing records available.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+
+
+    <!-- TOP MEMBERS -->
+
+
+    <div class="card shadow border-0 rounded-4 mb-5">
+
+
+        <div class="card-header report-header">
+
+            👥 Top Members
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <table class="table table-hover">
+
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Member
+                        </th>
+
+
+                        <th>
+                            Email
+                        </th>
+
+
+                        <th class="text-end">
+                            Books Borrowed
+                        </th>
+
+                    </tr>
+
+
+                </thead>
+
+
+
+                <tbody>
+
+
+                    @if (Model.TopMembers != null &&
+                        Model.TopMembers.Any())
+                    {
+
+
+                        foreach (var member in Model.TopMembers)
+                        {
+
+                            <tr>
+
+
+                                <td>
+                                    @member.MemberName
+                                </td>
+
+
+                                <td>
+                                    @member.Email
+                                </td>
+
+
+                                <td class="text-end">
+
+
+                                    <span class="badge bg-success rounded-pill">
+
+                                        @member.BorrowCount
+
+                                    </span>
+
+
+                                </td>
+
+
+                            </tr>
+
+
+                        }
+
+
+                    }
+                    else
+                    {
+
+                        <tr>
+
+                            <td colspan="3"
+                                class="text-center text-muted">
+
+                                No member borrowing data available.
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </div>
+
+
+
+
+
+
+
+
+    <!-- FINE REPORT -->
+
+
+    <div class="card shadow border-0 rounded-4">
+
+
+        <div class="card-header bg-white fw-bold">
+
+            💰 Fine Summary
+
+        </div>
+
+
+
+        <div class="card-body">
+
+
+            <table class="table table-borderless">
+
+
+                <tr>
+
+                    <td>
+                        Total Fine Generated
+                    </td>
+
+
+                    <td class="text-end fw-bold">
+
+                        Rs. @Model.TotalFine.ToString("N2")
+
+                    </td>
+
+                </tr>
+
+
+
+
+
+                <tr>
+
+                    <td>
+                        Paid Fine
+                    </td>
+
+
+                    <td class="text-end text-success fw-bold">
+
+                        Rs. @Model.PaidFine.ToString("N2")
+
+                    </td>
+
+                </tr>
+
+
+
+
+
+                <tr>
+
+                    <td>
+                        Pending Fine
+                    </td>
+
+
+                    <td class="text-end text-danger fw-bold">
+
+                        Rs. @Model.PendingFine.ToString("N2")
+
+                    </td>
+
+                </tr>
+
+
+            </table>
+
+
+        </div>
+
+
+    </div>
+
+
+
+</div>

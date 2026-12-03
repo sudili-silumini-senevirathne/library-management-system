@@ -1,0 +1,93 @@
+﻿@model LibraryManagementEF.Models.Shelf
+
+@{
+    ViewData["Title"] = "Add Shelf";
+}
+
+<div class="fade-up">
+
+    <div class="card shadow rounded-4 border-0">
+
+        <div class="card-header bg-success text-white">
+
+            <h3 class="mb-0">
+
+                ➕ Add Shelf
+
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="AddShelf" method="post">
+
+                <div class="mb-3">
+
+                    <label asp-for="ShelfCode" class="form-label fw-bold"></label>
+
+                    <input asp-for="ShelfCode"
+                           class="form-control"
+                           placeholder="Example: A-01" />
+
+                    <span asp-validation-for="ShelfCode"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Description"
+                           class="form-label fw-bold"></label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Capacity"
+                           class="form-label fw-bold"></label>
+
+                    <input asp-for="Capacity"
+                           class="form-control" />
+
+                    <span asp-validation-for="Capacity"
+                          class="text-danger"></span>
+
+                </div>
+
+                <button class="btn btn-success rounded-pill">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Save Shelf
+
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary rounded-pill">
+
+                    Cancel
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

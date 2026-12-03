@@ -1,0 +1,354 @@
+﻿/* ===============================
+   Library Management Login Page
+   Modern Glass UI
+================================*/
+
+
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-y: auto;
+    margin-bottom: 60px;
+    background: linear-gradient( 135deg, #F4F8FA, #E7F1F2 );
+}
+
+
+/* Floating Background Circles */
+
+.background-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(5px);
+    opacity: 0.45;
+    z-index: 0;
+}
+
+
+.circle1 {
+    width: 300px;
+    height: 300px;
+    background: #BFDDE1;
+    top: -80px;
+    left: -80px;
+}
+
+
+.circle2 {
+    width: 350px;
+    height: 350px;
+    background: #D8D1E8;
+    bottom: -120px;
+    right: -100px;
+}
+
+
+
+/* Login Card */
+
+.login-card {
+    position: relative;
+    height:750px;
+    z-index: 2;
+    width: 430px;
+    padding: 35px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    animation: slideUp 0.7s ease;
+}
+
+
+/* Animation */
+
+@keyframes slideUp {
+
+
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+
+/* Library Icon */
+
+.library-icon {
+    width: 80px;
+    height: 80px;
+    margin: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #073662;
+    color: white;
+    font-size: 40px;
+    box-shadow: 0 10px 20px rgba(7,54,98,0.3);
+}
+
+
+
+/* Heading */
+
+.login-card h2 {
+    color: #073662;
+    font-size: 26px;
+}
+
+
+
+/* Inputs */
+
+
+.form-control {
+    border-radius: 12px;
+    border: 1px solid #d5e5f5;
+    padding: 12px 15px;
+}
+
+
+    .form-control:focus {
+        border-color: #073662;
+        box-shadow: 0 0 0 0.2rem rgba(7,54,98,0.15);
+    }
+
+
+
+/* Password button */
+
+
+.input-group .btn {
+    border-radius: 0 12px 12px 0;
+    border: 1px solid #d5e5f5;
+}
+
+
+
+/* Login Button */
+
+
+.login-btn {
+    background: #073662;
+    color: white;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 18px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+
+
+    .login-btn:hover {
+        background: #0A4A85;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+
+
+/* Divider */
+
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: #777;
+    margin: 10px 0;
+}
+
+
+
+    .divider::before,
+    .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #DDE7F0;
+    }
+
+
+
+/* Google Button */
+
+
+.google-btn {
+    background: white;
+    border: 1px solid #DDE7F0;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+
+
+    .google-btn:hover {
+        background: #F1F6FA;
+        transform: translateY(-2px);
+    }
+
+
+
+/* Links */
+
+
+a {
+    color: #073662;
+    font-weight: 600;
+}
+
+
+
+    a:hover {
+        color: #0A4A85;
+    }
+
+
+
+/* Checkbox */
+
+
+.form-check-input:checked {
+    background-color: #073662;
+    border-color: #073662;
+}
+
+
+
+/* Footer text */
+
+
+.text-muted {
+    font-size: 14px;
+}
+
+
+
+/* ===============================
+   Responsive Login Design
+================================*/
+
+
+.login-card {
+    min-height: auto;
+    height: auto;
+}
+
+
+
+/* Tablets */
+
+@media(max-width:768px) {
+
+
+    .login-card {
+        width: 85%;
+        padding: 30px;
+    }
+
+
+
+    .library-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 35px;
+    }
+
+
+
+    .login-card h2 {
+        font-size: 24px;
+    }
+}
+
+
+
+/* Mobile Phones */
+
+@media(max-width:500px) {
+
+
+    .container-fluid {
+        padding: 20px;
+    }
+
+
+
+    .login-card {
+        width: 100%;
+        padding: 25px 18px;
+        border-radius: 18px;
+    }
+
+
+
+        .login-card h2 {
+            font-size: 21px;
+        }
+
+
+
+        .login-card p {
+            font-size: 14px;
+        }
+
+
+
+    .library-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 30px;
+    }
+
+
+
+    .form-control-lg {
+        font-size: 15px;
+        padding: 10px;
+    }
+
+
+
+    .login-btn {
+        font-size: 16px;
+        padding: 12px;
+    }
+
+
+
+    .google-btn {
+        font-size: 14px;
+    }
+
+
+
+    .background-circle.circle1 {
+        width: 180px;
+        height: 180px;
+    }
+
+
+
+    .background-circle.circle2 {
+        width: 220px;
+        height: 220px;
+    }
+}

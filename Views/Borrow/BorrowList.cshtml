@@ -1,0 +1,508 @@
+@model IEnumerable<LibraryManagementEF.Models.BorrowRecord>
+
+@{
+    ViewData["Title"] = "Borrow List";
+}
+
+
+<div class="fade-up">
+
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+
+        <div>
+
+            <h2 class="fw-bold">
+                📖 Borrowed Books
+            </h2>
+
+
+            <p class="text-muted mb-0">
+                View and manage borrowed books.
+            </p>
+
+
+        </div>
+
+
+
+        <a asp-action="BorrowBook"
+           class="btn btn-theme rounded-pill px-4">
+
+
+            <i class="bi bi-plus-circle-fill"></i>
+
+            Borrow a Book
+
+
+        </a>
+
+
+    </div>
+
+
+
+
+
+    <div class="table-container table-responsive borrow-table">
+
+
+        <table class="table table-hover align-middle">
+
+
+
+            <thead>
+
+
+                <tr>
+
+
+                    <th>
+                        Book
+                    </th>
+
+
+                    <th>
+                        Member
+                    </th>
+
+
+                    <th>
+                        Borrow Date
+                    </th>
+
+
+                    <th>
+                        Due Date
+                    </th>
+
+
+                    <th>
+                        Fine
+                    </th>
+
+
+                    <th>
+                        Fine Status
+                    </th>
+
+
+                    <th>
+                        Status
+                    </th>
+
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <th class="text-center">
+                            Action
+                        </th>
+                    }
+
+
+                </tr>
+
+
+            </thead>
+
+
+
+            <tbody>
+
+
+                @if (!Model.Any())
+                {
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center text-muted py-4">
+
+
+                            No borrowed books found.
+
+
+                        </td>
+
+
+                    </tr>
+
+                }
+
+                else
+                {
+
+                    foreach (var item in Model)
+                    {
+
+                        <tr>
+
+
+                            <td>
+
+
+                                <div class="d-flex align-items-center">
+
+
+                                    @if (!string.IsNullOrEmpty(item.Book?.Title?.CoverUrl))
+                                    {
+
+                                        <img src="@item.Book.Title.CoverUrl"
+                                             class="book-cover me-3"
+                                             alt="@item.Book.Title.TitleName" />
+
+                                    }
+
+
+
+                                    <div>
+
+
+                                        <strong>
+                                            @item.Book?.Title?.TitleName
+                                        </strong>
+
+
+                                        <br />
+
+
+                                        <small class="text-muted">
+
+                                            Author:
+                                            @item.Book?.Title?.Author
+
+                                        </small>
+
+
+                                        <br />
+
+
+                                        <small class="text-muted">
+
+                                            ISBN:
+                                            @item.Book?.Title?.ISBN
+
+                                        </small>
+
+
+                                        <br />
+
+
+                                        <small class="text-muted">
+
+                                            Shelf:
+                                            @(item.Book?.Shelf?.ShelfCode ?? "Not Assigned")
+
+                                        </small>
+
+
+                                    </div>
+
+
+                                </div>
+
+
+                            </td>
+
+                            <td>
+
+
+                                <i class="bi bi-person-circle text-info me-2 fs-5"></i>
+
+
+                                <strong>
+                                    @item.Member?.Name
+                                </strong>
+
+
+
+                                @if (User.IsInRole("Admin"))
+                                {
+
+                                    <br />
+
+                                    <small class="text-muted">
+
+                                        @item.Member?.Email
+
+                                    </small>
+
+                                }
+
+
+                            </td>
+
+
+
+
+                            <td>
+
+                                @item.BorrowDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+
+
+
+                            <td>
+
+
+                                @if (item.ReturnDate == null &&
+                                     DateTime.Now > item.DueDate)
+                                {
+
+                                    <span class="text-danger fw-bold">
+
+                                        @item.DueDate.ToString("dd MMM yyyy")
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    @item.DueDate.ToString("dd MMM yyyy")
+
+                                }
+
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+
+                                @if (item.ReturnDate != null)
+                                {
+
+                                    if (item.Fine > 0)
+                                    {
+
+                                        <span class="badge bg-danger">
+
+                                            Rs. @item.Fine
+
+                                        </span>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-success">
+
+                                            Rs. 0
+
+                                        </span>
+
+                                    }
+
+                                }
+                                else
+                                {
+
+                                    if (DateTime.Now > item.DueDate)
+                                    {
+
+                                        var days =
+                                        (DateTime.Now - item.DueDate).Days;
+
+
+                                        var fine =
+                                        days * 50;
+
+
+
+                                        <span class="badge bg-danger">
+
+                                            Rs. @fine
+
+                                        </span>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-success">
+
+                                            Rs. 0
+
+                                        </span>
+
+                                    }
+
+                                }
+
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+
+                                @if (item.Fine == 0)
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        No Fine
+
+                                    </span>
+
+                                }
+                                else if (item.IsFinePaid)
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        Paid
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="badge bg-danger">
+
+                                        Unpaid
+
+                                    </span>
+
+                                }
+
+
+                            </td>
+
+
+
+
+
+                            <td>
+
+
+                                @if (item.ReturnDate != null)
+                                {
+
+                                    <span class="badge bg-success">
+
+                                        Returned
+
+                                    </span>
+
+                                }
+                                else if (DateTime.Now > item.DueDate)
+                                {
+
+                                    <span class="badge bg-danger">
+
+                                        Overdue
+
+                                    </span>
+
+                                }
+                                else if ((item.DueDate - DateTime.Now).Days <= 3)
+                                {
+
+                                    <span class="badge bg-warning text-dark">
+
+                                        Due Soon
+
+                                    </span>
+
+                                }
+                                else
+                                {
+
+                                    <span class="badge rounded-pill"
+                                          style="background-color:#D97A7A;color:white;">
+
+
+                                        Borrowed
+
+
+                                    </span>
+
+                                }
+
+
+                            </td>
+                            @if (User.IsInRole("Admin"))
+                            {
+
+                                <td class="text-center borrow-action">
+
+
+                                    @if (item.ReturnDate == null)
+                                    {
+
+                                        <form asp-action="ReturnBook"
+                                              method="post"
+                                              class="d-inline">
+
+
+                                            @Html.AntiForgeryToken()
+
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@item.BorrowRecordId" />
+
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm rounded-pill">
+
+
+                                                <i class="bi bi-arrow-return-left"></i>
+
+                                                Return
+
+
+                                            </button>
+
+
+                                        </form>
+
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-success fw-bold">
+
+                                            ✔ Returned
+
+                                        </span>
+
+                                    }
+
+
+                                </td>
+
+                            }
+
+
+                        </tr>
+
+
+                    }
+
+                }
+
+
+            </tbody>
+
+
+        </table>
+
+
+    </div>
+
+
+</div>
+

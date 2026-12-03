@@ -1,0 +1,174 @@
+@model IEnumerable<LibraryManagementEF.Models.BorrowRecord>
+
+@{
+    ViewData["Title"] = "Books Due Today";
+}
+
+<div class="fade-up">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+
+        <div>
+
+            <h2 class="fw-bold">
+                📅 Books Due Today
+            </h2>
+
+            <p class="text-muted mb-0">
+                Books that must be returned today.
+            </p>
+
+        </div>
+
+        <a asp-controller="Borrow"
+           asp-action="BorrowList"
+           class="btn btn-theme rounded-pill">
+
+            <i class="bi bi-arrow-left"></i>
+            Borrow List
+
+        </a>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-success text-center rounded-4">
+
+            <h5 class="mb-2">
+                🎉 No books are due today.
+            </h5>
+
+            <p class="mb-0">
+                There are currently no books scheduled for return today.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="table-container table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>
+
+                                <i class="bi bi-person-circle text-primary me-2"></i>
+
+                                @item.Member?.Name
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex align-items-center">
+
+                                    @if (!string.IsNullOrEmpty(item.Book?.Title?.CoverUrl))
+                                    {
+                                        <img src="@item.Book.Title.CoverUrl"
+                                             class="book-cover me-3"
+                                             alt="@item.Book.Title.TitleName" />
+                                    }
+
+                                    <div>
+
+                                        <strong>
+
+                                            @item.Book?.Title?.TitleName
+
+                                        </strong>
+
+                                        <br />
+
+                                        <small class="text-muted">
+
+                                            @item.Book?.Title?.Author
+
+                                        </small>
+
+                                        <br />
+
+                                        <small class="text-muted">
+
+                                            Copy ID: @item.Book?.BookId
+
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                @item.BorrowDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td class="text-danger fw-bold">
+
+                                @item.DueDate.ToString("dd MMM yyyy")
+
+                            </td>
+
+                            <td>
+
+                                @if (DateTime.Today == item.DueDate.Date)
+                                {
+                                    <span class="badge bg-warning text-dark">
+
+                                        Due Today
+
+                                    </span>
+                                }
+                                else if (DateTime.Today > item.DueDate.Date)
+                                {
+                                    <span class="badge bg-danger">
+
+                                        Overdue
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+
+                                        On Time
+
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

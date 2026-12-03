@@ -1,0 +1,161 @@
+@model IEnumerable<LibraryManagementEF.Models.Shelf>
+
+@{
+    ViewData["Title"] = "Shelves";
+    bool isAdmin = User.IsInRole("Admin");
+    int totalShelves = Model.Count();
+    int totalBooks = Model.Sum(s => s.Books?.Count ?? 0);
+    int totalCapacity = Model.Sum(s => s.Capacity);
+}
+
+<div class="fade-up">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">🗄 Shelves</h2>
+            <p class="text-muted mb-0">
+                @(isAdmin ? "Manage shelf locations and view the books stored on each shelf." : "View shelf locations and the books stored on each shelf.")
+            </p>
+        </div>
+
+        @if (isAdmin)
+        {
+            <a asp-action="AddShelf" class="btn btn-theme rounded-pill px-4">
+                <i class="bi bi-plus-circle"></i> Add Shelf
+            </a>
+        }
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Total Shelves</div>
+                    <div class="fs-3 fw-bold">@totalShelves</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Books Assigned</div>
+                    <div class="fs-3 fw-bold">@totalBooks</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Total Capacity</div>
+                    <div class="fs-3 fw-bold">@totalCapacity</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info rounded-3">No shelves found.</div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Shelf Code</th>
+                                <th>Description</th>
+                                <th style="min-width:220px;">Space Used</th>
+                                <th>Status</th>
+                                <th class="text-center pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var shelf in Model)
+                            {
+                                int bookCount = shelf.Books?.Count ?? 0;
+                                int capacity = shelf.Capacity;
+                                int percent = capacity > 0
+                                    ? Math.Min(100, (int)Math.Round(bookCount * 100.0 / capacity))
+                                    : 0;
+                                bool isFull = capacity > 0 && bookCount >= capacity;
+
+                                <tr>
+                                    <td class="ps-4">
+                                        <span class="fw-bold">@shelf.ShelfCode</span>
+                                    </td>
+
+                                    <td>
+                                        @if (string.IsNullOrWhiteSpace(shelf.Description))
+                                        {
+                                            <span class="text-muted">No description</span>
+                                        }
+                                        else
+                                        {
+                                            @shelf.Description
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span>@bookCount / @capacity books</span>
+                                            <span class="text-muted">@percent%</span>
+                                        </div>
+                                        <div class="progress" style="height: 8px;" role="progressbar" aria-valuenow="@percent" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar @(isFull ? "bg-danger" : "")" style="width: @percent%"></div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if (isFull)
+                                        {
+                                            <span class="badge bg-danger rounded-pill">Full</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success rounded-pill">Available</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center pe-4">
+                                        <div class="d-inline-flex flex-wrap gap-1 justify-content-center">
+                                            <a asp-action="Details"
+                                               asp-route-id="@shelf.ShelfId"
+                                               class="btn btn-info btn-sm rounded-pill text-white">
+                                                <i class="bi bi-eye"></i> View Books
+                                            </a>
+
+                                            @if (isAdmin)
+                                            {
+                                                <a asp-action="EditShelf"
+                                                   asp-route-id="@shelf.ShelfId"
+                                                   class="btn btn-warning btn-sm rounded-pill">
+                                                    <i class="bi bi-pencil-square"></i> Edit
+                                                </a>
+
+                                                <a asp-action="DeleteShelf"
+                                                   asp-route-id="@shelf.ShelfId"
+                                                   class="btn btn-danger btn-sm rounded-pill">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!isAdmin)
+    {
+        <div class="alert alert-info rounded-3 mt-3 mb-0">
+            <i class="bi bi-eye me-1"></i>
+            Shelf information is read-only. Only an administrator can add, edit, or delete shelves.
+        </div>
+    }
+</div>

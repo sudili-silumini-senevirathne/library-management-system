@@ -1,0 +1,599 @@
+@model LibraryManagementEF.Models.Book
+
+@{
+    ViewData["Title"] = "Add Book Copy";
+
+    var createNewTitle = ViewBag.CreateNewTitle is bool value && value;
+    var newTitleName = ViewBag.NewTitleName as string ?? string.Empty;
+    var newAuthor = ViewBag.NewAuthor as string ?? string.Empty;
+    var newIsbn = ViewBag.NewIsbn as string ?? string.Empty;
+    var newCategory = ViewBag.NewCategory as string ?? string.Empty;
+    var newCoverImage = ViewBag.NewCoverImage as string ?? string.Empty;
+}
+
+<div class="fade-up">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h3 class="mb-0 fw-bold">
+                <i class="bi bi-book-half me-2"></i>Add Book Copy
+            </h3>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="AddBook" method="post" id="addBookForm">
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger py-2 @(ViewData.ModelState.ErrorCount > 0 ? "" : "d-none")">
+                </div>
+
+                <input type="hidden"
+                       name="createNewTitle"
+                       id="createNewTitle"
+                       value="@(createNewTitle ? "true" : "false")" />
+
+                <input type="hidden"
+                       name="newCoverImage"
+                       id="newCoverImage"
+                       value="@newCoverImage" />
+
+                <!-- Smart title / ISBN search -->
+                <div class="smart-book-search mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <label for="bookSmartSearch" class="form-label fw-bold mb-0">
+                            <i class="bi bi-stars me-1"></i>Smart Book Search
+                        </label>
+
+                        <span class="smart-search-label">
+                            Search title or ISBN
+                        </span>
+                    </div>
+
+                    <div class="input-group smart-search-input-group">
+                        <span class="input-group-text border-end-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="search"
+                               class="form-control border-start-0"
+                               id="bookSmartSearch"
+                               autocomplete="off"
+                               placeholder="Type a book title or scan/type an ISBN..."
+                               aria-describedby="smartSearchHelp" />
+                    </div>
+
+                    <div id="smartSearchHelp" class="form-text mt-2">
+                        Search your catalogue first, then Open Library. Select a suggestion to fill the details automatically.
+                    </div>
+
+                    <div id="bookSearchStatus"
+                         class="smart-search-status mt-2"
+                         role="status"
+                         aria-live="polite"></div>
+
+                    <div id="bookSuggestions"
+                         class="book-suggestions mt-2 d-none"
+                         role="listbox"
+                         aria-label="Book suggestions"></div>
+
+                    <button type="button"
+                            id="manualTitleButton"
+                            class="btn btn-outline-secondary btn-sm rounded-pill mt-3 px-3">
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Enter title manually
+                    </button>
+                </div>
+
+                <!-- Existing title fallback -->
+                <div class="mb-4">
+                    <label asp-for="TitleId" class="form-label fw-bold">
+                        Existing Book Title
+                    </label>
+
+                    <select name="TitleId"
+                            class="form-select"
+                            id="existingTitleSelect">
+                        <option value="">-- Select Existing Title --</option>
+
+                        @if (ViewBag.Titles != null)
+                        {
+                            foreach (var title in ViewBag.Titles)
+                            {
+                                <option value="@title.TitleId"
+                                        selected="@(Model?.TitleId == title.TitleId ? "selected" : null)"
+                                        data-isbn="@title.ISBN"
+                                        data-author="@title.Author">
+                                    @title.TitleName - @title.Author
+                                </option>
+                            }
+                        }
+                    </select>
+
+                    <div class="form-text">
+                        You can still use the original title list at any time.
+                    </div>
+
+                    <span asp-validation-for="TitleId" class="text-danger"></span>
+                </div>
+
+                <div id="existingTitleNotice"
+                     class="alert smart-existing-notice d-none"
+                     role="status"></div>
+
+                <!-- New title details: populated by search or manual entry -->
+                <div id="newTitlePanel"
+                     class="new-title-panel mb-4 @(createNewTitle ? "" : "d-none")">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-magic me-1"></i>New Title Details
+                            </h5>
+                            <small class="text-muted">
+                                Autofilled details stay editable so you can correct a different edition if needed.
+                            </small>
+                        </div>
+
+                        <span class="badge smart-new-title-badge rounded-pill px-3 py-2">
+                            New title
+                        </span>
+                    </div>
+
+                    <div class="row g-3 align-items-start">
+                        <div class="col-md-3">
+                            <div class="smart-cover-box">
+                                <img id="newBookCover"
+                                     src="@newCoverImage"
+                                     alt="Selected book cover"
+                                     class="@(string.IsNullOrWhiteSpace(newCoverImage) ? "d-none" : "")" />
+
+                                <div id="newBookCoverPlaceholder"
+                                     class="smart-cover-placeholder @(string.IsNullOrWhiteSpace(newCoverImage) ? "" : "d-none")">
+                                    <i class="bi bi-book"></i>
+                                    <span>No cover</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-9">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="newTitleName" class="form-label fw-semibold">Book Title</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="newTitleName"
+                                           name="newTitleName"
+                                           maxlength="100"
+                                           value="@newTitleName" />
+                                    @Html.ValidationMessage("NewTitleName", null, new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="newAuthor" class="form-label fw-semibold">Author</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="newAuthor"
+                                           name="newAuthor"
+                                           maxlength="100"
+                                           value="@newAuthor" />
+                                    @Html.ValidationMessage("NewAuthor", null, new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="newIsbn" class="form-label fw-semibold">ISBN</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="newIsbn"
+                                           name="newIsbn"
+                                           maxlength="20"
+                                           inputmode="numeric"
+                                           value="@newIsbn"
+                                           placeholder="ISBN-10 or ISBN-13" />
+                                    @Html.ValidationMessage("NewIsbn", null, new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="newCategory" class="form-label fw-semibold">Category</label>
+                                    <select class="form-select"
+                                            id="newCategory"
+                                            name="newCategory">
+                                        <option value="">-- Select Category --</option>
+                                        @if (ViewBag.Categories != null)
+                                        {
+                                            foreach (var category in ViewBag.Categories)
+                                            {
+                                                <option value="@category" selected="@(string.Equals(newCategory, category, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">
+                                                    @category
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                    <div class="form-text">
+                                        Smart Search selects one of the 21 library categories automatically. You can change it before saving.
+                                    </div>
+                                    @Html.ValidationMessage("NewCategory", null, new { @class = "text-danger small" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Select Shelf -->
+                <div class="mb-3">
+                    <label asp-for="ShelfId" class="form-label fw-bold">
+                        Select Shelf Location
+                    </label>
+
+                    <select asp-for="ShelfId" class="form-select">
+                        <option value="">-- Select Shelf --</option>
+
+                        @if (ViewBag.Shelves != null)
+                        {
+                            foreach (var shelf in ViewBag.Shelves)
+                            {
+                                <option value="@shelf.ShelfId">
+                                    @shelf.ShelfCode - @shelf.Description
+                                </option>
+                            }
+                        }
+                    </select>
+
+                    <span asp-validation-for="ShelfId" class="text-danger"></span>
+                </div>
+
+                <!-- Availability -->
+                <div class="form-check mb-4">
+                    <input asp-for="IsAvailable" class="form-check-input" />
+                    <label asp-for="IsAvailable" class="form-check-label">
+                        Available for borrowing
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-success rounded-pill px-4">
+                    <i class="bi bi-check-circle"></i>
+                    Save Copy
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary rounded-pill px-4">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        (() => {
+            const addBookForm = document.getElementById("addBookForm");
+            const searchInput = document.getElementById("bookSmartSearch");
+            const suggestions = document.getElementById("bookSuggestions");
+            const status = document.getElementById("bookSearchStatus");
+            const manualButton = document.getElementById("manualTitleButton");
+            const existingSelect = document.getElementById("existingTitleSelect");
+            const existingNotice = document.getElementById("existingTitleNotice");
+            const newTitlePanel = document.getElementById("newTitlePanel");
+            const createNewTitle = document.getElementById("createNewTitle");
+            const titleInput = document.getElementById("newTitleName");
+            const authorInput = document.getElementById("newAuthor");
+            const isbnInput = document.getElementById("newIsbn");
+            const categoryInput = document.getElementById("newCategory");
+            const coverInput = document.getElementById("newCoverImage");
+            const coverImage = document.getElementById("newBookCover");
+            const coverPlaceholder = document.getElementById("newBookCoverPlaceholder");
+
+            const searchEndpoint = '@Url.Action("Search", "BookSearch")';
+            const detailsEndpointTemplate = '@Url.Action("Details", "BookSearch", new { editionKey = "__EDITION_KEY__" })';
+
+            let debounceTimer = null;
+            let activeRequest = null;
+
+            const isNewMode = () => createNewTitle.value === "true";
+
+            function setRequiredState() {
+                const newMode = isNewMode();
+
+                titleInput.required = newMode;
+                authorInput.required = newMode;
+                isbnInput.required = newMode;
+                categoryInput.required = newMode;
+                existingSelect.required = !newMode;
+
+                // This select intentionally uses name="TitleId" instead of
+                // asp-for so unobtrusive validation does not permanently attach
+                // the Book.TitleId [Required] rule while Smart Search is creating
+                // a brand-new title. Native + server validation handle both modes.
+
+                if (newMode) {
+                    existingSelect.classList.remove("input-validation-error");
+                    existingSelect.removeAttribute("aria-invalid");
+
+                    const message = addBookForm.querySelector('[data-valmsg-for="TitleId"]');
+                    if (message) {
+                        message.textContent = "";
+                        message.classList.remove("field-validation-error");
+                        message.classList.add("field-validation-valid");
+                    }
+                }
+            }
+
+            function setCover(url) {
+                const safeUrl = (url || "").trim();
+                coverInput.value = safeUrl;
+
+                if (safeUrl) {
+                    coverImage.src = safeUrl;
+                    coverImage.classList.remove("d-none");
+                    coverPlaceholder.classList.add("d-none");
+                } else {
+                    coverImage.removeAttribute("src");
+                    coverImage.classList.add("d-none");
+                    coverPlaceholder.classList.remove("d-none");
+                }
+            }
+
+            function hideSuggestions() {
+                suggestions.replaceChildren();
+                suggestions.classList.add("d-none");
+            }
+
+            function showStatus(message, kind = "muted") {
+                status.textContent = message || "";
+                status.className = `smart-search-status mt-2 smart-status-${kind}`;
+            }
+
+            function useExistingTitle(item) {
+                createNewTitle.value = "false";
+                existingSelect.value = String(item.titleId);
+                newTitlePanel.classList.add("d-none");
+                setRequiredState();
+                hideSuggestions();
+
+                existingNotice.classList.remove("d-none");
+                existingNotice.replaceChildren();
+
+                const icon = document.createElement("i");
+                icon.className = "bi bi-check-circle-fill me-2";
+
+                const strong = document.createElement("strong");
+                strong.textContent = item.title;
+
+                const detail = document.createElement("span");
+                const copyText = item.copyCount === 1 ? "1 copy already registered" : `${item.copyCount} copies already registered`;
+                detail.textContent = ` — ${item.author} • ${copyText}. A new physical copy will be added.`;
+
+                existingNotice.append(icon, strong, detail);
+                showStatus("Existing catalogue title selected.", "success");
+            }
+
+            async function useExternalTitle(item) {
+                createNewTitle.value = "true";
+                existingSelect.value = "";
+                existingNotice.classList.add("d-none");
+                newTitlePanel.classList.remove("d-none");
+
+                titleInput.value = item.title || "";
+                authorInput.value = item.author || "";
+                isbnInput.value = item.isbn || "";
+                categoryInput.value = item.category || "Other / General";
+                setCover(item.cover || "");
+                setRequiredState();
+                hideSuggestions();
+
+                if (item.editionKey) {
+                    const fallbackIsbn = isbnInput.value;
+                    showStatus("Book selected. Verifying its edition ISBN...", "muted");
+
+                    try {
+                        const detailsUrl = detailsEndpointTemplate.replace(
+                            "__EDITION_KEY__",
+                            encodeURIComponent(item.editionKey)
+                        );
+
+                        const response = await fetch(detailsUrl, {
+                            credentials: "same-origin",
+                            headers: { "Accept": "application/json" }
+                        });
+
+                        if (response.ok) {
+                            const details = await response.json();
+                            isbnInput.value = details.isbn || fallbackIsbn;
+                        }
+                    } catch {
+                        isbnInput.value = fallbackIsbn;
+                    }
+                }
+
+                if (isbnInput.value) {
+                    showStatus(`Details filled. Category selected automatically: ${categoryInput.value}. Choose a shelf, then save.`, "success");
+                } else {
+                    showStatus("Details filled, but no ISBN was returned. Please enter the ISBN manually.", "warning");
+                }
+
+                categoryInput.focus();
+            }
+
+            function useManualEntry() {
+                const typed = searchInput.value.trim();
+                createNewTitle.value = "true";
+                existingSelect.value = "";
+                existingNotice.classList.add("d-none");
+                newTitlePanel.classList.remove("d-none");
+
+                const isbnLike = /^[\dXx\-\s]+$/.test(typed) && typed.replace(/[^\dXx]/g, "").length >= 10;
+
+                titleInput.value = isbnLike ? "" : typed;
+                authorInput.value = "";
+                isbnInput.value = isbnLike ? typed.replace(/[^\dXx]/g, "").toUpperCase() : "";
+                categoryInput.value = "";
+                setCover("");
+                setRequiredState();
+                hideSuggestions();
+                showStatus("Manual entry enabled. Complete the title details below.", "muted");
+
+                (titleInput.value ? authorInput : titleInput).focus();
+            }
+
+            function buildSuggestion(item) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "book-suggestion-item";
+                button.setAttribute("role", "option");
+
+                const media = document.createElement("div");
+                media.className = "book-suggestion-cover";
+
+                if (item.cover) {
+                    const img = document.createElement("img");
+                    img.src = item.cover;
+                    img.alt = "";
+                    img.loading = "lazy";
+                    media.appendChild(img);
+                } else {
+                    const icon = document.createElement("i");
+                    icon.className = "bi bi-book";
+                    media.appendChild(icon);
+                }
+
+                const body = document.createElement("div");
+                body.className = "book-suggestion-body";
+
+                const title = document.createElement("div");
+                title.className = "book-suggestion-title";
+                title.textContent = item.title || "Untitled";
+
+                const meta = document.createElement("div");
+                meta.className = "book-suggestion-meta";
+                const pieces = [item.author || "Unknown author"];
+                if (item.isbn) pieces.push(`ISBN ${item.isbn}`);
+                if (item.firstPublishYear) pieces.push(String(item.firstPublishYear));
+                if (item.category) pieces.push(item.category);
+                meta.textContent = pieces.join(" • ");
+
+                const source = document.createElement("div");
+                source.className = item.source === "local"
+                    ? "book-suggestion-source local"
+                    : "book-suggestion-source external";
+                source.textContent = item.source === "local"
+                    ? `In your library • ${item.copyCount} ${item.copyCount === 1 ? "copy" : "copies"}`
+                    : "Open Library • create new title";
+
+                body.append(title, meta, source);
+
+                const arrow = document.createElement("i");
+                arrow.className = "bi bi-chevron-right book-suggestion-arrow";
+
+                button.append(media, body, arrow);
+                button.addEventListener("click", () => {
+                    if (item.source === "local") {
+                        useExistingTitle(item);
+                    } else {
+                        useExternalTitle(item);
+                    }
+                });
+
+                return button;
+            }
+
+            async function searchBooks() {
+                const query = searchInput.value.trim();
+
+                if (query.length < 2) {
+                    hideSuggestions();
+                    showStatus("");
+                    return;
+                }
+
+                if (activeRequest) {
+                    activeRequest.abort();
+                }
+
+                activeRequest = new AbortController();
+                showStatus("Searching your catalogue and Open Library...", "muted");
+
+                try {
+                    const separator = searchEndpoint.includes("?") ? "&" : "?";
+                    const requestUrl = `${searchEndpoint}${separator}query=${encodeURIComponent(query)}`;
+
+                    const response = await fetch(requestUrl, {
+                        signal: activeRequest.signal,
+                        credentials: "same-origin",
+                        headers: { "Accept": "application/json" }
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 401 || response.status === 403) {
+                            throw new Error("AUTH");
+                        }
+
+                        if (response.status === 404) {
+                            throw new Error("ROUTE");
+                        }
+
+                        throw new Error(`HTTP_${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    suggestions.replaceChildren();
+
+                    if (!Array.isArray(data) || data.length === 0) {
+                        hideSuggestions();
+                        showStatus("No match found. You can enter this title manually.", "warning");
+                        return;
+                    }
+
+                    data.forEach(item => suggestions.appendChild(buildSuggestion(item)));
+                    suggestions.classList.remove("d-none");
+                    showStatus(`${data.length} suggestion${data.length === 1 ? "" : "s"} found.`, "success");
+                } catch (error) {
+                    if (error.name === "AbortError") return;
+                    hideSuggestions();
+
+                    if (error.message === "AUTH") {
+                        showStatus("Search access expired. Refresh the page and sign in as Admin again.", "warning");
+                        return;
+                    }
+
+                    if (error.message === "ROUTE") {
+                        showStatus("Book search endpoint was not found. Restart the updated project and try again.", "warning");
+                        return;
+                    }
+
+                    showStatus("Book search could not reach the server. You can still use an existing title or enter details manually.", "warning");
+                }
+            }
+
+            searchInput.addEventListener("input", () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(searchBooks, 350);
+            });
+
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    clearTimeout(debounceTimer);
+                    searchBooks();
+                }
+            });
+
+            manualButton.addEventListener("click", useManualEntry);
+
+            existingSelect.addEventListener("change", () => {
+                if (!existingSelect.value) return;
+
+                createNewTitle.value = "false";
+                newTitlePanel.classList.add("d-none");
+                existingNotice.classList.add("d-none");
+                setRequiredState();
+                hideSuggestions();
+                showStatus("Existing title selected from your catalogue.", "success");
+            });
+
+            coverImage.addEventListener("error", () => setCover(""));
+
+            setRequiredState();
+        })();
+    </script>
+}

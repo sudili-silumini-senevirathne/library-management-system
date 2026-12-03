@@ -1,0 +1,245 @@
+@model LibraryManagementEF.Models.Shelf
+
+@{
+    ViewData["Title"] = "Shelf Details";
+}
+
+<div class="fade-up">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+                🗄 Shelf Details
+            </h2>
+
+            <p class="text-muted">
+                View all books stored on this shelf.
+            </p>
+
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="EditShelf"
+                   asp-route-id="@Model.ShelfId"
+                   class="btn btn-warning rounded-pill">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Shelf
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="btn btn-secondary rounded-pill">
+                <i class="bi bi-arrow-left"></i>
+                Back
+            </a>
+        </div>
+
+    </div>
+
+
+
+    <div class="card shadow border-0 rounded-4 mb-4">
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">Shelf Code</h6>
+
+                    <h4 class="fw-bold text-primary">
+                        @Model.ShelfCode
+                    </h4>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">Capacity</h6>
+
+                    <h4>
+                        @Model.Capacity
+                    </h4>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <h6 class="text-muted">Books on Shelf</h6>
+
+                    <h4>
+
+                        <span class="badge bg-primary">
+
+                            @(Model.Books?.Count ?? 0)
+
+                        </span>
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <hr />
+
+                <h6 class="text-muted">
+                    Description
+                </h6>
+
+                <p class="mb-0">
+                    @Model.Description
+                </p>
+            }
+
+        </div>
+
+    </div>
+
+
+
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-3">
+
+                📚 Books on this Shelf
+
+            </h4>
+
+            @if (Model.Books != null && Model.Books.Any())
+            {
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Cover</th>
+                                <th>Copy ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var book in Model.Books.OrderBy(b => b.Title.TitleName))
+                            {
+
+                                <tr>
+
+                                    <td>
+
+                                        @if (!string.IsNullOrEmpty(book.Title?.CoverUrl))
+                                        {
+                                            <img src="@book.Title.CoverUrl"
+                                                 style="width:60px;height:85px;object-fit:cover;"
+                                                 class="rounded shadow" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                No Image
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @book.BookId
+
+                                    </td>
+
+                                    <td>
+
+                                        @book.Title?.TitleName
+
+                                    </td>
+
+                                    <td>
+
+                                        @book.Title?.Author
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (book.IsAvailable)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                Available
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+
+                                                Borrowed
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <a asp-controller="Book"
+                                           asp-action="Details"
+                                           asp-route-id="@book.BookId"
+                                           class="btn btn-info btn-sm rounded-pill text-white">
+
+                                            <i class="bi bi-eye"></i>
+
+                                            View
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            }
+            else
+            {
+
+                <div class="alert alert-info mb-0">
+
+                    No books are assigned to this shelf.
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

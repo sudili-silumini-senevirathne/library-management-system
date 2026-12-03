@@ -1,0 +1,427 @@
+@model LibraryManagementEF.Models.BorrowRecord
+
+@{
+    ViewData["Title"] = "Borrow Book";
+
+    var availableBooks = ViewBag.Books as IEnumerable<LibraryManagementEF.Models.Book>
+        ?? Enumerable.Empty<LibraryManagementEF.Models.Book>();
+
+    var booksJson = System.Text.Json.JsonSerializer.Serialize(
+        availableBooks.Select(book => new
+        {
+            id = book.BookId,
+            title = book.Title.TitleName,
+            author = book.Title.Author,
+            category = book.Title.Category
+        }));
+
+    int? selectedBookId = ViewBag.SelectedBookId is int id ? id : null;
+    var selectedBookJson = System.Text.Json.JsonSerializer.Serialize(selectedBookId);
+}
+
+<div class="fade-up">
+
+    <h2 class="fw-bold mb-4">
+        📚 Borrow Book
+    </h2>
+
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-body p-4">
+
+
+            <form asp-action="BorrowBook" method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+
+
+                @if (User.IsInRole("Admin"))
+                {
+
+                    <div class="mb-4">
+
+                        <label asp-for="MemberId"
+                               class="form-label fw-bold">
+                            Member
+                        </label>
+
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+
+                            <select asp-for="MemberId"
+                                    class="form-select"
+                                    asp-items="ViewBag.Members"
+                                    required>
+
+
+                                <option value="">
+                                    -- Select Member --
+                                </option>
+
+
+                            </select>
+
+
+                        </div>
+
+
+                        <span asp-validation-for="MemberId"
+                              class="text-danger"></span>
+
+
+                    </div>
+
+                }
+                else
+                {
+
+                    <div class="mb-4">
+
+
+                        <label class="form-label fw-bold">
+                            Member
+                        </label>
+
+
+                        <input type="text"
+                               class="form-control"
+                               value="@ViewBag.CurrentMember.Name"
+                               readonly />
+
+                    </div>
+
+                }
+
+
+
+                <!-- CATEGORY -->
+
+                <div class="mb-4">
+
+                    <label class="form-label fw-bold">
+                        Category
+                    </label>
+
+
+                    <select id="categorySelect"
+                            class="form-select">
+
+
+                        <option value="">
+                            -- Select Category --
+                        </option>
+
+
+                        @foreach (var category in ViewBag.Categories)
+                        {
+
+                            <option value="@category">
+                                @category
+                            </option>
+
+                        }
+
+
+                    </select>
+
+
+                </div>
+
+
+
+
+
+                <!-- BOOK -->
+
+                <div class="mb-4">
+
+
+                    <label asp-for="BookId"
+                           class="form-label fw-bold">
+
+                        Book
+
+                    </label>
+
+
+
+                    <select asp-for="BookId"
+                            id="bookSelect"
+                            class="form-select"
+                            required>
+
+
+                        <option value="">
+                            -- Select Book --
+                        </option>
+
+
+
+                        @foreach (var book in availableBooks)
+                        {
+
+                            <option value="@book.BookId"
+                                    selected="@(selectedBookId.HasValue
+                                                && selectedBookId.Value == book.BookId)">
+
+                                @book.Title.TitleName
+                                - @book.Title.Author
+
+                            </option>
+
+                        }
+
+
+                    </select>
+
+
+
+                    <span asp-validation-for="BookId"
+                          class="text-danger"></span>
+
+
+
+                </div>
+
+
+
+
+
+                <!-- BORROW DATE -->
+
+                <div class="mb-4">
+
+
+                    <label class="form-label fw-bold">
+                        Borrow Date
+                    </label>
+
+
+                    <input type="text"
+                           class="form-control"
+                           value="@DateTime.Today.ToString("dd MMM yyyy")"
+                           readonly />
+
+
+                    <input type="hidden"
+                           asp-for="BorrowDate"
+                           value="@DateTime.Today" />
+
+
+                </div>
+
+                <!-- DUE DATE -->
+
+                <div class="mb-4">
+
+                    <label asp-for="DueDate"
+                           class="form-label fw-bold">
+                        Due Date
+                    </label>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <!-- Librarian: default 14 days, but editable -->
+                        <input asp-for="DueDate"
+                               type="date"
+                               class="form-control" />
+                    }
+                    else
+                    {
+                        <!-- Member: can see but cannot edit -->
+                        <input type="text"
+                               class="form-control"
+                               value="@Model.DueDate.ToString("dd MMM yyyy")"
+                               readonly />
+
+                        <input type="hidden"
+                               asp-for="DueDate" />
+                    }
+
+                    <span asp-validation-for="DueDate"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+
+
+
+                <button type="submit"
+                        class="btn btn-success rounded-pill px-4">
+
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Borrow Book
+
+
+                </button>
+
+
+
+                <a asp-action="BorrowList"
+                   class="btn btn-secondary rounded-pill px-4">
+
+
+                    Cancel
+
+
+                </a>
+
+
+
+            </form>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+@section Scripts
+{
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+
+
+    <script>
+
+
+        const selectedBookId = @Html.Raw(selectedBookJson);
+
+        // JSON serialization keeps quotes/apostrophes in book titles and authors
+        // from breaking the JavaScript on this page.
+        const books = @Html.Raw(booksJson);
+
+
+        const categorySelect =
+            document.getElementById("categorySelect");
+
+
+        const bookSelect =
+            document.getElementById("bookSelect");
+
+
+
+
+
+        function loadBooks(category) {
+
+            bookSelect.innerHTML =
+                '<option value="">-- Select Book --</option>';
+
+
+
+            const filteredBooks =
+                books.filter(x =>
+                    x.category === category);
+
+
+
+            filteredBooks.forEach(function(book) {
+
+
+                const option =
+                    document.createElement("option");
+
+
+
+                option.value =
+                    book.id;
+
+
+
+                option.text =
+                    `${book.title} - ${book.author}`;
+
+
+
+                if (selectedBookId == book.id) {
+                    option.selected = true;
+                }
+
+
+
+                bookSelect.appendChild(option);
+
+
+            });
+
+
+        }
+
+
+
+
+
+        categorySelect.addEventListener(
+            "change",
+            function() {
+
+
+                loadBooks(this.value);
+
+
+            });
+
+
+
+
+
+
+
+        // Auto select book when coming from Books page
+
+        if (selectedBookId != null) {
+
+
+            const selectedBook =
+                books.find(x =>
+                    x.id == selectedBookId);
+
+
+
+            if (selectedBook) {
+
+
+                categorySelect.value =
+                    selectedBook.category;
+
+
+
+                loadBooks(
+                    selectedBook.category
+                );
+
+
+            }
+
+
+        }
+
+
+
+    </script>
+
+}
